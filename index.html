@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>To do</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Crayon texture: first bends the edges, then punches small holes like wax on paper -->
+  <svg class="defs" aria-hidden="true">
+    <filter id="crayon" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="3" result="bend"/>
+      <feDisplacementMap in="SourceGraphic" in2="bend" scale="4" xChannelSelector="R" yChannelSelector="G" result="bent"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="11" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 3" result="grain"/>
+      <feComposite in="bent" in2="grain" operator="in"/>
+    </filter>
+    <!-- One crayon, tip up. It takes its colour from the CSS color property -->
+    <symbol id="stick" viewBox="0 0 32 220">
+      <polygon points="13,3 19,3 28,36 4,36" fill="currentColor"/>
+      <rect x="2" y="34" width="28" height="184" rx="3" fill="currentColor"/>
+      <rect x="2" y="58" width="28" height="136" fill="#fff" opacity="0.28"/>
+      <rect x="2" y="66" width="28" height="4" fill="#2b2a30" opacity="0.75"/>
+      <rect x="2" y="182" width="28" height="4" fill="#2b2a30" opacity="0.75"/>
+      <ellipse cx="16" cy="126" rx="8" ry="30" fill="#2b2a30" opacity="0.7"/>
+      <rect x="6" y="36" width="4" height="180" fill="#fff" opacity="0.3"/>
+    </symbol>
+  </svg>
+
+  <main>
+    <header>
+      <div>
+        <h1>To do</h1>
+        <svg class="underline" viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M4 11 C 50 5, 110 13, 214 6"/>
+          <path d="M22 15 C 80 9, 140 14, 190 11"/>
+        </svg>
+      </div>
+      <p id="count" role="status" hidden>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M52 6 C 78 4, 96 24, 94 50 C 93 78, 74 95, 48 94 C 22 93, 5 75, 6 49 C 7 24, 24 8, 56 7 C 66 8, 74 11, 80 16"/>
+        </svg>
+        <b></b> <span></span>
+      </p>
+    </header>
+
+    <form id="form" autocomplete="off">
+      <div class="field">
+        <input id="input" type="text" placeholder="write something..." aria-label="New task" maxlength="200">
+      </div>
+      <button class="add" type="submit">add</button>
+    </form>
+
+    <ul id="list"></ul>
+    <div id="empty" hidden>
+      <svg viewBox="0 0 120 110" aria-hidden="true">
+        <path class="sun" d="M60 31 C 76 30, 85 42, 84 56 C 83 71, 72 80, 59 79 C 45 79, 36 68, 37 54 C 38 41, 47 32, 63 32"/>
+        <path class="sun" d="M60 19 L 61 6 M86 29 L 96 19 M97 55 L 112 55 M86 82 L 96 92 M60 91 L 59 104 M34 82 L 24 92 M23 55 L 8 54 M34 29 L 25 19"/>
+        <path class="face" d="M50 49 L 50 52 M71 49 L 71 52 M48 63 C 54 72, 67 72, 73 62"/>
+      </svg>
+      <p>Nothing on the list.</p>
+      <p class="hint">Write something above to start.</p>
+    </div>
+
+    <!-- Loose crayons on the desk. Decoration only, shown when there is room beside the sheet -->
+    <div class="crayons" aria-hidden="true">
+      <svg viewBox="0 0 32 220"><use href="#stick"/></svg>
+      <svg viewBox="0 0 32 220"><use href="#stick"/></svg>
+      <svg viewBox="0 0 32 220"><use href="#stick"/></svg>
+      <svg viewBox="0 0 32 220"><use href="#stick"/></svg>
+    </div>
+  </main>
+
+  <template id="item">
+    <li>
+      <label>
+        <span class="check">
+          <input type="checkbox">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path class="fill" d="M10 16 L 17 11 L 11 24 L 26 11 L 14 30 L 30 17 L 22 30 L 30 25"/>
+            <path class="box" d="M7 9 C 15 7, 25 8, 33 7 C 32 16, 34 25, 32 33 C 23 32, 15 34, 7 32 C 9 23, 6 16, 8 7"/>
+            <path class="tick" pathLength="1" d="M11 20 L 18 28 C 23 18, 29 10, 38 3"/>
+          </svg>
+        </span>
+        <span class="text"><span></span></span>
+      </label>
+      <button class="delete" type="button">
+        <svg viewBox="0 0 30 30" aria-hidden="true">
+          <path d="M7 8 C 13 13, 18 18, 24 23"/>
+          <path d="M23 6 C 18 12, 12 17, 6 24"/>
+        </svg>
+      </button>
+    </li>
+  </template>
+</body>
+</html>

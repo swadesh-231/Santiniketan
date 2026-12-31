@@ -1,0 +1,448 @@
+:root {
+  --paper: #fdfcf7;
+  --desk: #c9a675;
+  --ink: #2b2a30;
+  --muted: #6b6872;
+  --red: #d6332a;
+  --blue: #1f5cb8;
+  --green: #2c8a45;
+  --yellow: #f8c62c;
+  --small: 1.15rem;
+  /* Speckle tile that gives the desk and the sheet some tooth */
+  --tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.1 0.9 0 0 0 -0.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  padding: 3.5rem 1rem;
+  background:
+    var(--tooth),
+    radial-gradient(ellipse 80% 70% at 50% 25%, rgb(255 240 205 / 0.65), transparent),
+    var(--desk);
+  color: var(--ink);
+  font-family: "Gochi Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* The sheet of drawing paper. Never filtered: the texture would punch holes in it */
+main {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  max-width: 38rem;
+  min-height: min(40rem, calc(100vh - 7rem));
+  margin: 0 auto;
+  padding: 3rem;
+  background:
+    linear-gradient(rgb(253 252 247 / 0.72), rgb(253 252 247 / 0.72)),
+    var(--tooth),
+    var(--paper);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 2px rgb(70 45 10 / 0.25),
+    0 8px 16px rgb(70 45 10 / 0.12),
+    0 28px 56px rgb(70 45 10 / 0.25);
+}
+
+/* A strip of masking tape holding the sheet down */
+main::before {
+  content: "";
+  position: absolute;
+  top: -0.9rem;
+  left: calc(50% - 4.5rem);
+  width: 9rem;
+  height: 2rem;
+  background: rgb(250 236 190 / 0.72);
+  clip-path: polygon(0 8%, 4% 0, 100% 4%, 96% 30%, 100% 52%, 96% 76%, 99% 100%, 2% 94%, 5% 70%, 0 50%, 4% 28%);
+  transform: rotate(-2deg);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1 {
+  display: inline-block;
+  color: var(--red);
+  font-size: 5.5rem;
+  font-weight: 400;
+  line-height: 1;
+  -webkit-text-stroke: 2px var(--red);
+  transform: rotate(-2deg);
+  filter: url(#crayon);
+}
+
+svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.underline {
+  display: block;
+  width: 15rem;
+  max-width: 100%;
+  height: 18px;
+  margin-top: -0.25rem;
+  stroke: var(--blue);
+  stroke-width: 5;
+  filter: url(#crayon);
+}
+
+/* Tally of unfinished tasks, circled in crayon */
+#count {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 6rem;
+  height: 6rem;
+  line-height: 1;
+  transform: rotate(4deg);
+}
+
+/* The id selector beats the hidden attribute, so restore it */
+#count[hidden],
+#empty[hidden] {
+  display: none;
+}
+
+#count svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--blue);
+  stroke-width: 4;
+  filter: url(#crayon);
+}
+
+#count b {
+  font-size: 2.75rem;
+  font-weight: 400;
+}
+
+#count span {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+#count.clear svg { stroke: var(--green); }
+#count.clear b,
+#count.clear span { color: var(--green); }
+#count.clear b { font-size: 2rem; }
+
+/* Borders and fills live on ::before so the texture never blurs the words */
+.field,
+.add {
+  position: relative;
+  isolation: isolate;
+}
+
+.field::before,
+.add::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: url(#crayon);
+}
+
+form {
+  display: flex;
+  gap: 1rem;
+  margin: 2rem 0 1rem;
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  height: 3.5rem;
+}
+
+.field::before {
+  border: 4px solid var(--ink);
+  border-radius: 6px 14px 8px 12px;
+}
+
+.field:focus-within::before {
+  border-color: var(--blue);
+  border-width: 6px;
+}
+
+input[type="text"] {
+  width: 100%;
+  height: 100%;
+  padding: 0 1rem;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.add {
+  height: 3.5rem;
+  padding: 0 1.75rem;
+  transform: rotate(1.5deg);
+}
+
+.add::before {
+  background:
+    repeating-linear-gradient(-55deg, var(--yellow) 0 7px, #fbd75f 7px 10px);
+  border: 4px solid #c98d00;
+  border-radius: 14px 7px 12px 8px;
+  box-shadow: 0 5px 0 #a97700;
+}
+
+@media (hover: hover) {
+  .add:hover { transform: rotate(-1deg) scale(1.04); }
+}
+
+.add:active {
+  transform: rotate(-1deg) translateY(4px);
+}
+
+.add:active::before {
+  box-shadow: 0 1px 0 #a97700;
+}
+
+button:focus-visible,
+input[type="checkbox"]:focus-visible + svg {
+  outline: 3px dashed var(--blue);
+  outline-offset: 3px;
+}
+
+ul {
+  list-style: none;
+}
+
+li {
+  --color: var(--blue);
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  gap: 0.5rem;
+  padding: 1rem 0;
+}
+
+/* Ruled line between tasks. Taller than the stroke so the filter has room to bend it */
+li + li::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: linear-gradient(var(--blue), var(--blue)) 0 50% / 100% 2px no-repeat;
+  opacity: 0.35;
+  filter: url(#crayon);
+  pointer-events: none;
+}
+
+li[data-color="1"] { --color: var(--green); }
+li[data-color="2"] { --color: var(--red); }
+
+label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 1rem;
+  cursor: pointer;
+}
+
+.check {
+  position: relative;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.check input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.check svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  stroke: var(--color);
+  stroke-width: 3.5;
+  filter: url(#crayon);
+}
+
+@media (hover: hover) {
+  .check:hover svg { stroke-width: 4.5; }
+}
+
+.check svg .fill {
+  stroke-width: 5;
+  opacity: 0.3;
+  visibility: hidden;
+}
+
+.check svg .tick {
+  stroke-width: 6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  visibility: hidden;
+}
+
+.check input:checked + svg .fill,
+.check input:checked + svg .tick {
+  visibility: visible;
+}
+
+.check input:checked + svg .tick {
+  stroke-dashoffset: 0;
+}
+
+.text {
+  min-width: 0;
+  padding-top: 0.1rem;
+  overflow-wrap: anywhere;
+}
+
+/* A tiled scribble, repeated on every line when the text wraps */
+.done .text > span {
+  color: var(--muted);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='12'%3E%3Cfilter id='w' filterUnits='userSpaceOnUse' x='0' y='0' width='90' height='12' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 0 0 0 3' result='g'/%3E%3CfeComposite in='SourceGraphic' in2='g' operator='in'/%3E%3C/filter%3E%3Cg filter='url(%23w)' fill='none' stroke='%23d6332a' stroke-linecap='round'%3E%3Cpath d='M-2 7Q22 4 45 6.5T92 7' stroke-width='3.5' stroke-opacity='0.9'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 50%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.delete {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.35rem -0.75rem -0.35rem 0;
+  padding: 0.75rem;
+}
+
+.delete svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: #85808d;
+  stroke-width: 4.5;
+  filter: url(#crayon);
+}
+
+.delete:hover svg,
+.delete:focus-visible svg {
+  stroke: var(--red);
+}
+
+@media (hover: hover) {
+  li:hover .delete svg { stroke: var(--ink); }
+  li .delete:hover svg,
+  li .delete:focus-visible svg { stroke: var(--red); }
+}
+
+/* Fills what is left of the sheet so the drawing sits in the middle of it */
+#empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0 2rem;
+  text-align: center;
+}
+
+#empty svg {
+  width: 10rem;
+  margin-bottom: 1rem;
+  overflow: visible;
+  stroke-width: 4;
+  filter: url(#crayon);
+}
+
+.sun { stroke: #e79a00; }
+.face { stroke: var(--ink); }
+
+.hint {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.crayons {
+  display: none;
+  position: absolute;
+  top: 13rem;
+  left: calc(100% + 1.5rem);
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.crayons svg {
+  width: 1.75rem;
+  height: 12rem;
+  filter: drop-shadow(3px 5px 3px rgb(70 45 10 / 0.35));
+}
+
+.crayons svg:nth-child(1) { color: var(--red); transform: rotate(-7deg); }
+.crayons svg:nth-child(2) { color: var(--yellow); transform: translateY(1.75rem) rotate(-1deg); }
+.crayons svg:nth-child(3) { color: var(--green); transform: translateY(0.5rem) rotate(5deg); }
+.crayons svg:nth-child(4) { color: var(--blue); transform: translateY(2.5rem) rotate(11deg); }
+
+@media (min-width: 960px) {
+  .crayons { display: flex; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .add { transition: transform 0.15s; }
+  .delete svg { transition: stroke 0.15s; }
+  li.new { animation: drop-in 0.25s ease-out; }
+  .check input:checked + svg .tick { transition: stroke-dashoffset 0.25s ease-out; }
+}
+
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+}
+
+@media (max-width: 480px) {
+  body { padding: 1.5rem 0.6rem; font-size: 1.35rem; }
+  main { min-height: calc(100vh - 3rem); padding: 2.25rem 1.25rem; }
+  h1 { font-size: 4rem; }
+  form { gap: 0.6rem; }
+  input[type="text"] { padding: 0 0.7rem; }
+  #count { width: 5rem; height: 5rem; }
+  .add { padding: 0 0.8rem; }
+}
