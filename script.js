@@ -4,12 +4,11 @@ const menuButton = document.querySelector('.menu-button');
 const behindMenu = document.querySelectorAll('.skip, main, .footer');
 const desktop = window.matchMedia('(min-width: 821px)');
 
-// Header turns solid once the page has moved off the top.
+// Solid header once scrolled off the top.
 new IntersectionObserver(([entry]) => {
   header.classList.toggle('is-solid', !entry.isIntersecting);
 }).observe(document.querySelector('#top-sentinel'));
 
-// Mobile menu
 function setMenu(open) {
   header.classList.toggle('menu-open', open);
   root.classList.toggle('no-scroll', open);
@@ -35,8 +34,8 @@ document.addEventListener('keydown', (event) => {
 
 desktop.addEventListener('change', () => setMenu(false));
 
-// Scroll reveal. Only elements still below the fold are hidden, so nothing
-// flashes on load and the page stays readable if this never runs.
+// Hide only what is below the fold, so nothing flashes on load and the page
+// stays readable if this never runs.
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
